@@ -86,6 +86,14 @@ func (c *Client) GetKey(keyID string) (*Key, error) {
 		return nil, err
 	}
 
+	// /key/info wraps key details under an "info" key; unwrap it before parsing.
+	if info, ok := resp["info"].(map[string]interface{}); ok {
+		if keyVal, exists := resp["key"]; exists {
+			info["key"] = keyVal
+		}
+		resp = info
+	}
+
 	return c.parseKeyResponse(resp)
 }
 

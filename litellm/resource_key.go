@@ -154,7 +154,9 @@ func resourceKeyRead(ctx context.Context, d *schema.ResourceData, m interface{})
 		return nil
 	}
 
-	mapKeyToResourceData(d, key)
+	if err := setKeyResourceData(d, key); err != nil {
+		return diag.FromErr(fmt.Errorf("error setting key data: %s", err))
+	}
 	return nil
 }
 
