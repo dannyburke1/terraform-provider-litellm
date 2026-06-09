@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.5] - 2026-06-09
+
+### Fixed
+- `litellm_user`: invitation emails are now sent again. `buildUserData` looked
+  up the invite/auto-create flags under the wrong keys (`send_email_invite` and
+  `auto_create_keys`) instead of the schema attributes (`send_user_invite`,
+  `auto_create_key`), so the `/user/new` request never included
+  `send_invite_email`. Older LiteLLM sent invites by default, but LiteLLM
+  >= v1.82 only sends the invite email when `send_invite_email is True`, so the
+  missing flag silently stopped all invite emails. Both flags are now mapped to
+  their correct API field names and always sent. The write-only flags are no
+  longer read back into state (they are not returned by `/user/info`), avoiding
+  perpetual plan drift.
+
 ## [0.3.0] - 2025-04-23
 
 ### Fixed

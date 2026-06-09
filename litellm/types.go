@@ -53,8 +53,6 @@ type UserResponse struct {
 	TPMLimit        int      `json:"tpm_limit,omitempty"`
 	RPMLimit        int      `json:"rpm_limit,omitempty"`
 	BudgetDuration  string   `json:"budget_duration,omitempty"`
-	autoCreateKey   bool     `json:"auto_create_key,omitempty"`
-	sendEmailInvite bool     `json:"send_email_invite,omitempty"`
 	Teams           []string `json:"teams"`
 }
 

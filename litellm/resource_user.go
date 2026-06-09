@@ -149,8 +149,9 @@ func resourceLiteLLMUserRead(d *schema.ResourceData, m interface{}) error {
 	d.Set("models", userResp.Models)
 	d.Set("tpm_limit", userResp.TPMLimit)
 	d.Set("rpm_limit", userResp.RPMLimit)
-	d.Set("auto_create_key", userResp.autoCreateKey)
-	d.Set("send_user_invite", userResp.sendEmailInvite)
+	// send_user_invite / auto_create_key are write-only action flags: /user/info
+	// does not return them, so we intentionally do not read them back into state
+	// (doing so would force perpetual drift against the configured value).
 	d.Set("teams", userResp.Teams)
 
 	return nil
@@ -206,11 +207,24 @@ func buildUserData(d *schema.ResourceData, userID string) map[string]interface{}
 		"user_alias": d.Get("user_alias").(string),
 	}
 
-	for _, key := range []string{"user_email", "user_alias", "key_alias", "user_role", "max_budget", "models", "tpm_limit", "rpm_limit", "auto_create_keys", "send_email_invite"} {
+	for _, key := range []string{"user_email", "user_alias", "key_alias", "user_role", "max_budget", "models", "tpm_limit", "rpm_limit"} {
 		if v, ok := d.GetOk(key); ok {
 			userData[key] = v
 		}
 	}
+
+	// send_user_invite and auto_create_key are action flags whose Terraform
+	// attribute names differ from the LiteLLM API field names. They were
+	// previously read under the wrong keys ("send_email_invite" and
+	// "auto_create_keys"), so neither was ever included in the /user/new
+	// request. As a result the invite flag never reached the proxy.
+	//
+	// LiteLLM >= v1.82 only sends the user-invitation email when
+	// send_invite_email is True (older versions sent it by default), so the
+	// missing flag silently stopped all invite emails. Send both flags
+	// explicitly (including false) so the caller's intent is always honoured.
+	userData["send_invite_email"] = d.Get("send_user_invite").(bool)
+	userData["auto_create_key"] = d.Get("auto_create_key").(bool)
 
 	return userData
 }
